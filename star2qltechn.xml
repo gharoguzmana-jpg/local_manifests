@@ -8,4 +8,7 @@
   <project name="dotOS-Devices/device_samsung_star2qltechn" path="device/samsung/star2qltechn" remote="github" revision="dot12" />
   <project name="Nyoutaaa/android_device_samsung_sdm845-common" path="device/samsung/sdm845-common" remote="github" revision="lineage-20" />
   <project name="droidian-starqlte/android_kernel_samsung_sdm845" path="kernel/samsung/sdm845" remote="github" revision="main" />
+
+  <!-- 3. Soporte oficial de microG + Aurora Store -->
+  <project name="lineageos4microg/android_vendor_partner_gms" path="vendor/partner_gms" remote="github" revision="master" />
 </manifest>
