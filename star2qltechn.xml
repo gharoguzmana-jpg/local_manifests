@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- 1. Reemplazar el vendor oficial de crDroid por TU fork con CustDroid -->
+  <remove-project name="crdroidandroid/android_vendor_crdroid" />
+  <project name="gharoguzmana-jpg/android_vendor_crdroid" path="vendor/crdroid" remote="github" revision="17.0" />
+
+  <!-- 2. Piezas del Samsung Galaxy S9+ Qualcomm (star2qltechn) -->
+  <project name="dotOS-Devices/device_samsung_star2qltechn" path="device/samsung/star2qltechn" remote="github" revision="dot12" />
+  <project name="Nyoutaaa/android_device_samsung_sdm845-common" path="device/samsung/sdm845-common" remote="github" revision="lineage-20" />
+  <project name="droidian-starqlte/android_kernel_samsung_sdm845" path="kernel/samsung/sdm845" remote="github" revision="main" />
+</manifest>
