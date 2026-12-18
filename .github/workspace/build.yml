@@ -1,0 +1,66 @@
+name: Compilar CustDroid S9+ Qualcomm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build_custdroid:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Liberar espacio en disco
+        run: |
+          sudo rm -rf /usr/local/lib/android &
+          sudo rm -rf /usr/share/dotnet &
+          sudo rm -rf /opt/ghc /opt/hostedtoolcache/CodeQL &
+          wait
+          df -h
+
+      - name: 2. Instalar herramientas compatibles con Ubuntu 26.04 y repo
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf imagemagick lib32ncurses-dev lib32readline-dev lib32z1-dev libelf-dev lz4 libncurses-dev libncurses6 libsdl1.2-dev libssl-dev libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python-is-python3 ca-certificates
+          mkdir -p ~/bin
+          curl -fsSL https://googleapis.com -o ~/bin/repo
+          chmod a+x ~/bin/repo
+          echo "$HOME/bin" >> $GITHUB_PATH
+
+      - name: 3. Configurar identidad de Git
+        run: |
+          git config --global user.name "gharoguzmana-jpg"
+          git config --global user.email "gharoguzmana-jpg@github.com"
+
+      - name: 4. Descargar crDroid 17.0 y tu local_manifest
+        run: |
+          mkdir -p ~/custdroid && cd ~/custdroid
+          repo init -u https://github.com -b 17.0 --git-lfs --depth=1
+          mkdir -p .repo/local_manifests
+          curl -fsSL https://githubusercontent.com -o .repo/local_manifests/star2qltechn.xml
+          repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
+
+      - name: 5. Adaptar árbol del S9+ (star2qltechn) a crDroid
+        run: |
+          cd ~/custdroid/device/samsung/star2qltechn
+          if [ -f "dot_star2qltechn.mk" ]; then
+            mv dot_star2qltechn.mk crdroid_star2qltechn.mk
+            sed -i 's/dot_star2qltechn/crdroid_star2qltechn/g' crdroid_star2qltechn.mk AndroidProducts.mk
+            sed -i 's|vendor/dot/config/common_full_phone.mk|vendor/crdroid/config/common_full_phone.mk|g' crdroid_star2qltechn.mk
+          fi
+
+      - name: 6. Compilar CustDroid para Samsung S9+ Qualcomm
+        run: |
+          cd ~/custdroid
+          source build/envsetup.sh
+          breakfast star2qltechn
+          mka bacon
+
+      - name: 7. Subir el archivo .zip a GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: CustDroid-${{ github.run_number }}
+          name: CustDroid S9+ Qualcomm (Build #${{ github.run_number }})
+          files: ~/custdroid/out/target/product/star2qltechn/crDroidAndroid-*.zip
+          
